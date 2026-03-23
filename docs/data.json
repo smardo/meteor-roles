@@ -1,0 +1,555 @@
+{
+    "project": {
+        "name": "The meteor-roles API",
+        "description": "The meteor-roles API: an authorization package for Meteor",
+        "version": "v1.2.14"
+    },
+    "files": {
+        "roles/client/subscriptions.js": {
+            "name": "roles/client/subscriptions.js",
+            "modules": {},
+            "classes": {},
+            "fors": {
+                "Roles": 1
+            },
+            "namespaces": {}
+        },
+        "roles/client/uiHelpers.js": {
+            "name": "roles/client/uiHelpers.js",
+            "modules": {
+                "UIHelpers": 1
+            },
+            "classes": {},
+            "fors": {
+                "UIHelpers": 1
+            },
+            "namespaces": {}
+        },
+        "roles/roles_common.js": {
+            "name": "roles/roles_common.js",
+            "modules": {
+                "Roles": 1
+            },
+            "classes": {
+                "Roles": 1
+            },
+            "fors": {},
+            "namespaces": {}
+        },
+        "roles/roles_server.js": {
+            "name": "roles/roles_server.js",
+            "modules": {},
+            "classes": {},
+            "fors": {},
+            "namespaces": {}
+        }
+    },
+    "modules": {
+        "UIHelpers": {
+            "name": "UIHelpers",
+            "submodules": {},
+            "classes": {
+                "UIHelpers": 1
+            },
+            "fors": {
+                "UIHelpers": 1
+            },
+            "namespaces": {},
+            "tag": "module",
+            "file": "roles/client/uiHelpers.js",
+            "line": 3,
+            "description": "Convenience functions for use on client.\n\nNOTE: You must restrict user actions on the server-side; any\nclient-side checks are strictly for convenience and must not be\ntrusted."
+        },
+        "Roles": {
+            "name": "Roles",
+            "submodules": {},
+            "classes": {
+                "Roles": 1
+            },
+            "fors": {},
+            "namespaces": {},
+            "tag": "module",
+            "file": "roles/roles_common.js",
+            "line": 17,
+            "description": "Provides functions related to user authorization. Compatible with built-in Meteor accounts packages."
+        }
+    },
+    "classes": {
+        "Roles": {
+            "name": "Roles",
+            "shortname": "Roles",
+            "classitems": [],
+            "plugins": [],
+            "extensions": [],
+            "plugin_for": [],
+            "extension_for": [],
+            "module": "Roles",
+            "file": "roles/roles_common.js",
+            "line": 17,
+            "description": "Authorization package compatible with built-in Meteor accounts system.\n\nStores user's current roles in a 'roles' field on the user object.",
+            "is_constructor": 1
+        },
+        "UIHelpers": {
+            "name": "UIHelpers",
+            "shortname": "UIHelpers",
+            "classitems": [],
+            "plugins": [],
+            "extensions": [],
+            "plugin_for": [],
+            "extension_for": [],
+            "module": "UIHelpers",
+            "namespace": ""
+        }
+    },
+    "classitems": [
+        {
+            "file": "roles/client/subscriptions.js",
+            "line": 4,
+            "description": "Subscription handle for the currently logged in user's permissions.\n\nNOTE: The corresponding publish function, `_roles`, depends on\n`this.userId` so it will automatically re-run when the currently\nlogged-in user changes.",
+            "example": [
+                "\n\n    `Roles.subscription.ready()` // => `true` if user roles have been loaded"
+            ],
+            "itemtype": "property",
+            "name": "subscription",
+            "type": "Object",
+            "class": "Roles"
+        },
+        {
+            "file": "roles/client/uiHelpers.js",
+            "line": 24,
+            "description": "UI helper to check if current user is in at least one\nof the target roles.  For use in client-side templates.",
+            "example": [
+                "\n    {{#if isInRole 'admin'}}\n    {{/if}}\n\n    {{#if isInRole 'editor,user'}}\n    {{/if}}\n\n    {{#if isInRole 'editor,user' 'group1'}}\n    {{/if}}"
+            ],
+            "itemtype": "method",
+            "name": "isInRole",
+            "params": [
+                {
+                    "name": "role",
+                    "description": "Name of role or comma-seperated list of roles",
+                    "type": "String"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional, name of group to check",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "true if current user is in at least one of the target roles",
+                "type": "Boolean"
+            },
+            "static": 1,
+            "class": "UIHelpers",
+            "module": "UIHelpers"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 9,
+            "description": "Roles collection documents consist only of an id and a role name.\n  ex: { _id:<uuid>, name: \"admin\" }",
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 35,
+            "description": "Constant used to reference the special 'global' group that \ncan be used to apply blanket permissions across all groups.",
+            "example": [
+                "\n    Roles.addUsersToRoles(user, 'admin', Roles.GLOBAL_GROUP)\n    Roles.userIsInRole(user, 'admin') // => true\n\n    Roles.setUserRoles(user, 'support-staff', Roles.GLOBAL_GROUP)\n    Roles.userIsInRole(user, 'support-staff') // => true\n    Roles.userIsInRole(user, 'admin') // => false"
+            ],
+            "itemtype": "property",
+            "name": "GLOBAL_GROUP",
+            "type": "String",
+            "static": 1,
+            "final": 1,
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 55,
+            "description": "Create a new role. Whitespace will be trimmed.",
+            "itemtype": "method",
+            "name": "createRole",
+            "params": [
+                {
+                    "name": "role",
+                    "description": "Name of role",
+                    "type": "String"
+                }
+            ],
+            "return": {
+                "description": "id of new role",
+                "type": "String"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 88,
+            "description": "Delete an existing role.  Will throw \"Role in use\" error if any users\nare currently assigned to the target role.",
+            "itemtype": "method",
+            "name": "deleteRole",
+            "params": [
+                {
+                    "name": "role",
+                    "description": "Name of role",
+                    "type": "String"
+                }
+            ],
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 112,
+            "description": "Add users to roles. Will create roles as needed.\n\nNOTE: Mixing grouped and non-grouped roles for the same user\n      is not supported and will throw an error.\n\nMakes 2 calls to database:\n 1. retrieve list of all existing roles\n 2. update users' roles",
+            "example": [
+                "\n    Roles.addUsersToRoles(userId, 'admin')\n    Roles.addUsersToRoles(userId, ['view-secrets'], 'example.com')\n    Roles.addUsersToRoles([user1, user2], ['user','editor'])\n    Roles.addUsersToRoles([user1, user2], ['glorious-admin', 'perform-action'], 'example.org')\n    Roles.addUsersToRoles(userId, 'admin', Roles.GLOBAL_GROUP)"
+            ],
+            "itemtype": "method",
+            "name": "addUsersToRoles",
+            "params": [
+                {
+                    "name": "users",
+                    "description": "User id(s) or object(s) with an _id field",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "roles",
+                    "description": "Name(s) of roles/permissions to add users to",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional group name. If supplied, roles will be\n                        specific to that group.  \n                        Group names can not start with a '$' or contain\n                        null characters.  Periods in names '.' are\n                        automatically converted to underscores.\n                        The special group Roles.GLOBAL_GROUP provides \n                        a convenient way to assign blanket roles/permissions\n                        across all groups.  The roles/permissions in the \n                        Roles.GLOBAL_GROUP group will be automatically \n                        included in checks for any group.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 148,
+            "description": "Set a users roles/permissions.",
+            "example": [
+                "\n    Roles.setUserRoles(userId, 'admin')\n    Roles.setUserRoles(userId, ['view-secrets'], 'example.com')\n    Roles.setUserRoles([user1, user2], ['user','editor'])\n    Roles.setUserRoles([user1, user2], ['glorious-admin', 'perform-action'], 'example.org')\n    Roles.setUserRoles(userId, 'admin', Roles.GLOBAL_GROUP)"
+            ],
+            "itemtype": "method",
+            "name": "setUserRoles",
+            "params": [
+                {
+                    "name": "users",
+                    "description": "User id(s) or object(s) with an _id field",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "roles",
+                    "description": "Name(s) of roles/permissions to add users to",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional group name. If supplied, roles will be\n                        specific to that group.  \n                        Group names can not start with '$'.\n                        Periods in names '.' are automatically converted\n                        to underscores.\n                        The special group Roles.GLOBAL_GROUP provides \n                        a convenient way to assign blanket roles/permissions\n                        across all groups.  The roles/permissions in the \n                        Roles.GLOBAL_GROUP group will be automatically \n                        included in checks for any group.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 177,
+            "description": "Remove users from roles",
+            "example": [
+                "\n    Roles.removeUsersFromRoles(users.bob, 'admin')\n    Roles.removeUsersFromRoles([users.bob, users.joe], ['editor'])\n    Roles.removeUsersFromRoles([users.bob, users.joe], ['editor', 'user'])\n    Roles.removeUsersFromRoles(users.eve, ['user'], 'group1')"
+            ],
+            "itemtype": "method",
+            "name": "removeUsersFromRoles",
+            "params": [
+                {
+                    "name": "users",
+                    "description": "User id(s) or object(s) with an _id field",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "roles",
+                    "description": "Name(s) of roles to remove users from",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional. Group name. If supplied, only that\n                        group will have roles removed.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 254,
+            "description": "Check if user has specified permissions/roles",
+            "example": [
+                "\n    // non-group usage\n    Roles.userIsInRole(user, 'admin')\n    Roles.userIsInRole(user, ['admin','editor'])\n    Roles.userIsInRole(userId, 'admin')\n    Roles.userIsInRole(userId, ['admin','editor'])\n\n    // per-group usage\n    Roles.userIsInRole(user,   ['admin','editor'], 'group1')\n    Roles.userIsInRole(userId, ['admin','editor'], 'group1')\n    Roles.userIsInRole(userId, ['admin','editor'], Roles.GLOBAL_GROUP)\n\n    // this format can also be used as short-hand for Roles.GLOBAL_GROUP\n    Roles.userIsInRole(user, 'admin')"
+            ],
+            "itemtype": "method",
+            "name": "userIsInRole",
+            "params": [
+                {
+                    "name": "user",
+                    "description": "User Id or actual user object",
+                    "type": "String|Object"
+                },
+                {
+                    "name": "roles",
+                    "description": "Name of role/permission or Array of \n                           roles/permissions to check against.  If array, \n                           will return true if user is in _any_ role.",
+                    "type": "String|Array"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional. Name of group.  If supplied, limits check\n                        to just that group.\n                        The user's Roles.GLOBAL_GROUP will always be checked\n                        whether group is specified or not.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "true if user is in _any_ of the target roles",
+                "type": "Boolean"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 366,
+            "description": "Retrieve users roles",
+            "itemtype": "method",
+            "name": "getRolesForUser",
+            "params": [
+                {
+                    "name": "user",
+                    "description": "User Id or actual user object",
+                    "type": "String|Object"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional name of group to restrict roles to.\n                        User's Roles.GLOBAL_GROUP will also be included.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "Array of user's roles, unsorted.",
+                "type": "Array"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 408,
+            "description": "Retrieve set of all existing roles",
+            "itemtype": "method",
+            "name": "getAllRoles",
+            "return": {
+                "description": "cursor of existing roles",
+                "type": "Cursor"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 418,
+            "description": "Retrieve all users who are in target role.  \n\nNOTE: This is an expensive query; it performs a full collection scan\non the users collection since there is no index set on the 'roles' field.  \nThis is by design as most queries will specify an _id so the _id index is \nused automatically.",
+            "itemtype": "method",
+            "name": "getUsersInRole",
+            "params": [
+                {
+                    "name": "role",
+                    "description": "Name of role/permission.  If array, users \n                           returned will have at least one of the roles\n                           specified but need not have _all_ roles.",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "group",
+                    "description": "Optional name of group to restrict roles to.\n                        User's Roles.GLOBAL_GROUP will also be checked.",
+                    "type": "String",
+                    "optional": true
+                },
+                {
+                    "name": "options",
+                    "description": "Optional options which are passed directly\n                          through to `Meteor.users.find(query, options)`",
+                    "type": "Object",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "cursor of users in role",
+                "type": "Cursor"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 485,
+            "description": "Retrieve users groups, if any",
+            "itemtype": "method",
+            "name": "getGroupsForUser",
+            "params": [
+                {
+                    "name": "user",
+                    "description": "User Id or actual user object",
+                    "type": "String|Object"
+                },
+                {
+                    "name": "role",
+                    "description": "Optional name of roles to restrict groups to.",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "Array of user's groups, unsorted. Roles.GLOBAL_GROUP will be omitted",
+                "type": "Array"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 533,
+            "description": "Private function 'template' that uses $set to construct an update object\nfor MongoDB.  Passed to _updateUserRoles",
+            "itemtype": "method",
+            "name": "_update_$set_fn",
+            "access": "protected",
+            "tagname": "",
+            "params": [
+                {
+                    "name": "roles",
+                    "description": "",
+                    "type": "Array"
+                },
+                {
+                    "name": "group",
+                    "description": "",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "update object for use in MongoDB update command",
+                "type": "Object"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 558,
+            "description": "Private function 'template' that uses $addToSet to construct an update \nobject for MongoDB.  Passed to _updateUserRoles",
+            "itemtype": "method",
+            "name": "_update_$addToSet_fn",
+            "access": "protected",
+            "tagname": "",
+            "params": [
+                {
+                    "name": "roles",
+                    "description": "",
+                    "type": "Array"
+                },
+                {
+                    "name": "group",
+                    "description": "",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "return": {
+                "description": "update object for use in MongoDB update command",
+                "type": "Object"
+            },
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_common.js",
+            "line": 584,
+            "description": "Internal function that uses the Template pattern to adds or sets roles \nfor users.",
+            "itemtype": "method",
+            "name": "_updateUserRoles",
+            "access": "protected",
+            "tagname": "",
+            "params": [
+                {
+                    "name": "users",
+                    "description": "user id(s) or object(s) with an _id field",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "roles",
+                    "description": "name(s) of roles/permissions to add users to",
+                    "type": "Array|String"
+                },
+                {
+                    "name": "group",
+                    "description": "Group name. If not null or undefined, roles will be\n                        specific to that group.  \n                        Group names can not start with '$'.\n                        Periods in names '.' are automatically converted\n                        to underscores.\n                        The special group Roles.GLOBAL_GROUP provides \n                        a convenient way to assign blanket roles/permissions\n                        across all groups.  The roles/permissions in the \n                        Roles.GLOBAL_GROUP group will be automatically \n                        included in checks for any group.",
+                    "type": "String"
+                },
+                {
+                    "name": "updateFactory",
+                    "description": "Func which returns an update object that\n                        will be passed to Mongo.",
+                    "type": "Function"
+                },
+                {
+                    "name": "roles",
+                    "description": "",
+                    "type": "Array"
+                },
+                {
+                    "name": "group",
+                    "description": "",
+                    "type": "String",
+                    "optional": true
+                }
+            ],
+            "class": "Roles",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_server.js",
+            "line": 4,
+            "description": "Roles collection documents consist only of an id and a role name.\n  ex: { _id: \"123\", name: \"admin\" }",
+            "class": "",
+            "module": "Roles"
+        },
+        {
+            "file": "roles/roles_server.js",
+            "line": 16,
+            "description": "Publish logged-in user's roles so client-side checks can work.\n\nUse a named publish function so clients can check `ready()` state.",
+            "class": "",
+            "module": "Roles"
+        }
+    ],
+    "warnings": [
+        {
+            "message": "Missing item type\nRoles collection documents consist only of an id and a role name.\n  ex: { _id:<uuid>, name: \"admin\" }",
+            "line": " roles/roles_common.js:9"
+        },
+        {
+            "message": "Missing item type\nRoles collection documents consist only of an id and a role name.\n  ex: { _id: \"123\", name: \"admin\" }",
+            "line": " roles/roles_server.js:4"
+        },
+        {
+            "message": "Missing item type\nPublish logged-in user's roles so client-side checks can work.\n\nUse a named publish function so clients can check `ready()` state.",
+            "line": " roles/roles_server.js:16"
+        }
+    ]
+}
