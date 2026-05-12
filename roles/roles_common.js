@@ -60,7 +60,7 @@ _.extend(Roles, {
    * @param {Boolean} [unlessExists] Optional. If true, existence of a role will not throw an exception.
    * @return {String} id of new role
    */
-  createRole: function (role, unlessExists) {
+  createRole: async function (role, unlessExists) {
     var id,
         match
 
@@ -71,7 +71,7 @@ _.extend(Roles, {
     }
 
     try {
-      id = Meteor.roles.insert({'name': role.trim()})
+      id = await Meteor.roles.insertAsync({'name': role.trim()})
       return id
     } catch (e) {
       // (from Meteor accounts-base package, insertUserDoc func)
@@ -94,10 +94,10 @@ _.extend(Roles, {
    * @method deleteRole
    * @param {String} role Name of role
    */
-  deleteRole: function (role) {
+  deleteRole: async function (role) {
     if (!role) return
 
-    var foundExistingUser = Meteor.users.findOne(
+    var foundExistingUser = await Meteor.users.findOneAsync(
                               {roles: {$in: [role]}},
                               {fields: {_id: 1}})
 
@@ -105,9 +105,9 @@ _.extend(Roles, {
       throw new Meteor.Error(403, 'Role in use')
     }
 
-    var thisRole = Meteor.roles.findOne({name: role})
+    var thisRole = await Meteor.roles.findOneAsync({name: role})
     if (thisRole) {
-      Meteor.roles.remove({_id: thisRole._id})
+      await Meteor.roles.removeAsync({_id: thisRole._id})
     }
   },
 
@@ -142,9 +142,9 @@ _.extend(Roles, {
    *                         Roles.GLOBAL_GROUP group will be automatically
    *                         included in checks for any group.
    */
-  addUsersToRoles: function (users, roles, group) {
+  addUsersToRoles: async function (users, roles, group) {
     // use Template pattern to update user roles
-    Roles._updateUserRoles(users, roles, group, Roles._update_$addToSet_fn)
+    await Roles._updateUserRoles(users, roles, group, Roles._update_$addToSet_fn)
   },
 
   /**
@@ -171,9 +171,9 @@ _.extend(Roles, {
    *                         Roles.GLOBAL_GROUP group will be automatically
    *                         included in checks for any group.
    */
-  setUserRoles: function (users, roles, group) {
+  setUserRoles: async function (users, roles, group) {
     // use Template pattern to update user roles
-    Roles._updateUserRoles(users, roles, group, Roles._update_$set_fn)
+    await Roles._updateUserRoles(users, roles, group, Roles._update_$set_fn)
   },
 
   /**
@@ -191,7 +191,7 @@ _.extend(Roles, {
    * @param {String} [group] Optional. Group name. If supplied, only that
    *                         group will have roles removed.
    */
-  removeUsersFromRoles: function (users, roles, group) {
+  removeUsersFromRoles: async function (users, roles, group) {
     var update
 
     if (!users) throw new Error ("Missing 'users' param")
@@ -236,12 +236,12 @@ _.extend(Roles, {
     try {
       if (Meteor.isClient) {
         // Iterate over each user to fulfill Meteor's 'one update per ID' policy
-        _.each(users, function (user) {
-          Meteor.users.update({_id:user}, update)
-        })
+        for (const user of users) {
+          await Meteor.users.updateAsync({_id:user}, update)
+        }
       } else {
         // On the server we can leverage MongoDB's $in operator for performance
-        Meteor.users.update({_id:{$in:users}}, update, {multi: true})
+        await Meteor.users.updateAsync({_id:{$in:users}}, update, {multi: true})
       }
     }
     catch (ex) {
@@ -282,86 +282,80 @@ _.extend(Roles, {
    *                         whether group is specified or not.
    * @return {Boolean} true if user is in _any_ of the target roles
    */
+  /**
+   * Sync role check — only works when a full User object with roles loaded is passed.
+   * Returns boolean directly, never hits the database.
+   */
   userIsInRole: function (user, roles, group) {
-    var id,
-        userRoles,
-        query,
-        groupQuery,
+    var userRoles,
         found = false
 
-    // ensure array to simplify code
     if (!_.isArray(roles)) {
       roles = [roles]
     }
 
-    if (!user) return false
+    if (!user || 'object' !== typeof user) return false
     if (group) {
       if ('string' !== typeof group) return false
       if ('$' === group[0]) return false
-
-      // convert any periods to underscores
       group = group.replace(/\./g, '_')
     }
 
-    if ('object' === typeof user) {
-      userRoles = user.roles
-      if (_.isArray(userRoles)) {
-        return _.some(roles, function (role) {
-          return _.contains(userRoles, role)
+    userRoles = user.roles
+    if (_.isArray(userRoles)) {
+      return _.some(roles, function (role) {
+        return _.contains(userRoles, role)
+      })
+    } else if (userRoles && 'object' === typeof userRoles) {
+      found = _.isArray(userRoles[group]) && _.some(roles, function (role) {
+        return _.contains(userRoles[group], role)
+      })
+      if (!found) {
+        found = _.isArray(userRoles[Roles.GLOBAL_GROUP]) && _.some(roles, function (role) {
+          return _.contains(userRoles[Roles.GLOBAL_GROUP], role)
         })
-      } else if (userRoles && 'object' === typeof userRoles) {
-        // roles field is dictionary of groups
-        found = _.isArray(userRoles[group]) && _.some(roles, function (role) {
-          return _.contains(userRoles[group], role)
-        })
-        if (!found) {
-          // not found in regular group or group not specified.
-          // check Roles.GLOBAL_GROUP, if it exists
-          found = _.isArray(userRoles[Roles.GLOBAL_GROUP]) && _.some(roles, function (role) {
-            return _.contains(userRoles[Roles.GLOBAL_GROUP], role)
-          })
-        }
-        return found
       }
-
-      // missing roles field, try going direct via id
-      id = user._id
-    } else if ('string' === typeof user) {
-      id = user
+      return found
     }
 
-    if (!id) return false
+    return false
+  },
 
+  /**
+   * Async role check — accepts a userId string and performs a DB lookup.
+   * Use this on the server when only a userId is available.
+   */
+  userIsInRoleAsync: async function (userId, roles, group) {
+    var query,
+        groupQuery,
+        found = false
 
-    query = {_id: id, $or: []}
+    if (!_.isArray(roles)) {
+      roles = [roles]
+    }
 
-    // always check Roles.GLOBAL_GROUP
+    if (!userId || 'string' !== typeof userId) return false
+    if (group) {
+      if ('string' !== typeof group) return false
+      if ('$' === group[0]) return false
+      group = group.replace(/\./g, '_')
+    }
+
+    query = {_id: userId, $or: []}
+
     groupQuery = {}
     groupQuery['roles.'+Roles.GLOBAL_GROUP] = {$in: roles}
     query.$or.push(groupQuery)
 
     if (group) {
-      // structure of query, when group specified including Roles.GLOBAL_GROUP
-      //   {_id: id,
-      //    $or: [
-      //      {'roles.group1':{$in: ['admin']}},
-      //      {'roles.__global_roles__':{$in: ['admin']}}
-      //    ]}
       groupQuery = {}
       groupQuery['roles.'+group] = {$in: roles}
       query.$or.push(groupQuery)
     } else {
-      // structure of query, where group not specified. includes
-      // Roles.GLOBAL_GROUP
-      //   {_id: id,
-      //    $or: [
-      //      {roles: {$in: ['admin']}},
-      //      {'roles.__global_roles__': {$in: ['admin']}}
-      //    ]}
       query.$or.push({roles: {$in: roles}})
     }
 
-    found = Meteor.users.findOne(query, {fields: {_id: 1}})
+    found = await Meteor.users.findOneAsync(query, {fields: {_id: 1}})
     return found ? true : false
   },
 
@@ -374,7 +368,7 @@ _.extend(Roles, {
    *                         User's Roles.GLOBAL_GROUP will also be included.
    * @return {Array} Array of user's roles, unsorted.
    */
-  getRolesForUser: function (user, group) {
+  getRolesForUser: async function (user, group) {
     if (!user) return []
     if (group) {
       if ('string' !== typeof group) return []
@@ -385,7 +379,7 @@ _.extend(Roles, {
     }
 
     if ('string' === typeof user) {
-      user = Meteor.users.findOne(
+      user = await Meteor.users.findOneAsync(
                {_id: user},
                {fields: {roles: 1}})
 
@@ -493,7 +487,7 @@ _.extend(Roles, {
    *
    * @return {Array} Array of user's groups, unsorted. Roles.GLOBAL_GROUP will be omitted
    */
-  getGroupsForUser: function (user, role) {
+  getGroupsForUser: async function (user, role) {
     var userGroups = [];
 
     if (!user) return []
@@ -503,7 +497,7 @@ _.extend(Roles, {
     }
 
     if ('string' === typeof user) {
-      user = Meteor.users.findOne(
+      user = await Meteor.users.findOneAsync(
                {_id: user},
                {fields: {roles: 1}})
 
@@ -603,7 +597,7 @@ _.extend(Roles, {
    *   @param {Array} roles
    *   @param {String} [group]
    */
-  _updateUserRoles: function (users, roles, group, updateFactory) {
+  _updateUserRoles: async function (users, roles, group, updateFactory) {
     if (!users) throw new Error ("Missing 'users' param")
     if (!roles) throw new Error ("Missing 'roles' param")
     if (group) {
@@ -639,20 +633,20 @@ _.extend(Roles, {
 
     // ensure all roles exist in 'roles' collection
     if (Meteor.isClient) {
-      existingRoles = _.reduce(Meteor.roles.find({}).fetch(), function (memo, role) {
+      existingRoles = _.reduce(await Meteor.roles.find({}).fetchAsync(), function (memo, role) {
         memo[role.name] = true
         return memo
       }, {})
-      _.each(roles, function (role) {
+      for (const role of roles) {
         if (!existingRoles[role]) {
-          Roles.createRole(role)
+          await Roles.createRole(role)
         }
-      })
+      }
     }
     else {
-      _.each(roles, function (role) {
-        Roles.createRole(role, true)
-      })
+      for (const role of roles) {
+        await Roles.createRole(role, true)
+      }
     }
 
     // ensure users is an array of user ids
@@ -676,13 +670,13 @@ _.extend(Roles, {
       if (Meteor.isClient) {
         // On client, iterate over each user to fulfill Meteor's
         // 'one update per ID' policy
-        _.each(users, function (user) {
-          Meteor.users.update({_id: user}, update)
-        })
+        for (const user of users) {
+          await Meteor.users.updateAsync({_id: user}, update)
+        }
       } else {
         // On the server we can use MongoDB's $in operator for
         // better performance
-        Meteor.users.update(
+        await Meteor.users.updateAsync(
           {_id: {$in: users}},
           update,
           {multi: true})

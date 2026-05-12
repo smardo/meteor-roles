@@ -30,7 +30,7 @@ Roles.setRolesOnUserObj = function (users, roles, group) {
   if (roles.length === 0) return
 
   // ensure all roles exist in 'roles' collection
-  existingRoles = _.reduce(Meteor.roles.find({}).fetch(), function (memo, role) {
+  existingRoles = _.reduce(Meteor.roles.find({}).fetchAsync(), function (memo, role) {
     memo[role.name] = true
     return memo
   }, {})

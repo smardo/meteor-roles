@@ -5,17 +5,17 @@
 // Startup Fixtures
 //
 
-Meteor.startup(function () {
+Meteor.startup(async function () {
 
   createUsers()
 
 });
 
 
-function createUsers () {
+async function createUsers () {
   var users
 
-  if (Meteor.users.find().fetch().length === 0) {
+  if ((await Meteor.users.find().fetchAsync()).length === 0) {
 
     console.log('Creating users: ');
 
@@ -26,7 +26,7 @@ function createUsers () {
       {name:"Admin User",email:"admin@example.com",roles:['admin']}
     ];
 
-    _.each(users, function (userData) {
+    _.each(users, async function (userData) {
       var id
       
       console.log(userData);
@@ -38,7 +38,7 @@ function createUsers () {
       });
 
       // email verification
-      Meteor.users.update({_id: id},
+      await Meteor.users.updateAsync({_id: id},
                           {$set:{'emails.0.verified': true}});
 
       Roles.addUsersToRoles(id, userData.roles);

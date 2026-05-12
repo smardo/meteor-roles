@@ -5,17 +5,17 @@
 // Startup Fixtures for Secrets
 //
 
-Meteor.startup(function () {
+Meteor.startup(async function () {
 
   createSecrets()
 
 });
 
 
-function createSecrets () {
+async function createSecrets () {
   var secrets
  
-  if (Meteor.secrets.find().fetch().length === 0) {
+  if ((await Meteor.secrets.find().fetchAsync()).length === 0) {
     console.log('Creating secrets: ');
 
     secrets = [

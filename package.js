@@ -1,17 +1,17 @@
 Package.describe({
   summary: "Authorization package for Meteor",
-  version: "1.3.0",
+  version: "1.4.0",
   git: "https://github.com/smardo/meteor-roles.git",
-  name: "alanning:roles"
+  name: "smardo:roles"
 });
 
 Package.onUse(function (api) {
-  api.versionsFrom("1.9");
+  api.versionsFrom(["1.9", "3.0"]);
 
   var both = ['client', 'server'];
 
   api.use(['underscore',
-           'accounts-base@1.9.0 || 2.0.0',
+           'accounts-base@1.9.0 || 2.0.0 || 3.0.0',
            'tracker',
            'mongo',
            'check'], both);
@@ -28,14 +28,14 @@ Package.onUse(function (api) {
 });
 
 Package.onTest(function (api) {
-  api.versionsFrom("1.9");
+  api.versionsFrom(["1.9", "3.0"]);
 
   var both = ['client', 'server'];
 
   // `accounts-password` is included so `Meteor.users` exists
 
-  api.use(['alanning:roles',
-           'accounts-password@1.7.1 || 2.0.0',
+  api.use(['smardo:roles',
+           'accounts-password@1.7.1 || 2.0.0 || 3.0.0',
            'underscore',
            'tinytest'], both);
 

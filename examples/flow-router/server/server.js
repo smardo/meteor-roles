@@ -7,13 +7,13 @@
 // Startup
 //
 
-Meteor.startup(function () {
+Meteor.startup(async function () {
 
   ////////////////////////////////////////////////////////////////////
   // Create Test Secrets
   //
     
-  if (Meteor.secrets.find().fetch().length === 0) {
+  if ((await Meteor.secrets.find().fetchAsync()).length === 0) {
     Meteor.secrets.insert({secret:"ec2 password: apple2"});
     Meteor.secrets.insert({secret:"domain registration pw: apple3"});
   }
@@ -23,7 +23,7 @@ Meteor.startup(function () {
   // Create Test Users
   //
 
-  if (Meteor.users.find().fetch().length === 0) {
+  if ((await Meteor.users.find().fetchAsync()).length === 0) {
 
     console.log('Creating users: ');
 
@@ -34,7 +34,7 @@ Meteor.startup(function () {
         {name:"Admin User",email:"admin@example.com",roles:['admin']}
       ];
 
-    _.each(users, function (userData) {
+    _.each(users, async function (userData) {
       var id,
           user;
       
@@ -47,7 +47,7 @@ Meteor.startup(function () {
       });
 
       // email verification
-      Meteor.users.update({_id: id}, {$set:{'emails.0.verified': true}});
+      await Meteor.users.updateAsync({_id: id}, {$set:{'emails.0.verified': true}});
 
       Roles.addUsersToRoles(id, userData.roles);
     
@@ -79,8 +79,8 @@ Meteor.startup(function () {
 
 
 // Authorized users can view secrets
-Meteor.publish("secrets", function () {
-  var user = Meteor.users.findOne({_id:this.userId});
+Meteor.publish("secrets", async function () {
+  var user = await Meteor.users.findOneAsync({_id:this.userId});
 
   if (Roles.userIsInRole(user, ["admin","view-secrets"])) {
     console.log('publishing secrets', this.userId)
@@ -92,8 +92,8 @@ Meteor.publish("secrets", function () {
 });
 
 // Authorized users can manage user accounts
-Meteor.publish("users", function () {
-  var user = Meteor.users.findOne({_id:this.userId});
+Meteor.publish("users", async function () {
+  var user = await Meteor.users.findOneAsync({_id:this.userId});
 
   if (Roles.userIsInRole(user, ["admin","manage-users"])) {
     console.log('publishing users', this.userId)

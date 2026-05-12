@@ -9,7 +9,9 @@ if (!Meteor.roles) {
   Meteor.roles = new Mongo.Collection("roles")
 
   // Create default indexes for roles collection
-  Meteor.roles._ensureIndex('name', {unique: 1})
+  Meteor.startup(async () => {
+    await Meteor.roles.createIndexAsync({ name: 1 }, { unique: true })
+  })
 }
 
 
@@ -18,7 +20,7 @@ if (!Meteor.roles) {
  * 
  * Use a named publish function so clients can check `ready()` state.
  */
-Meteor.publish('_roles', function () {
+Meteor.publish('_roles', async function () {
   var loggedInUserId = this.userId,
       fields = {roles: 1}
 
